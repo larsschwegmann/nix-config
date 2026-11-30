@@ -1,0 +1,91 @@
+# Desk display: Raspberry Pi 4 + Waveshare 8.8" DSI touch panel (480×1920, shown as 1920×480)
+# behind the keyboard, running the Timetracking /display page in a kiosk, driven by a CrowPanel knob.
+# The kiosk, deskd and secret provisioning come from the revo flake (services.revo-desk-display,
+# nix/desk-display.nix); this file is the board. Build and flash: desk/README.md in revo-timetracking.
+#
+# Built with nvmd/nixos-raspberrypi (vendor kernel + config.txt), on its own nixpkgs (26.05) so
+# the kernel comes from its binary cache. It must never join the work network: Wi-Fi only, home SSID.
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  nixos-raspberrypi,
+  ...
+}:
+
+{
+  imports = with nixos-raspberrypi.nixosModules; [
+    raspberry-pi-4.base
+    sd-image
+    ../../modules/auto-upgrade/auto-upgrade.nix
+    ../../modules/nix-cleanup/nix-cleanup.nix
+  ];
+
+  networking.hostName = "desk-display";
+
+  # "kernel": the firmware boots the kernel directly, so config.txt overlays apply (U-Boot would
+  # load its own device tree and drop them).
+  boot.loader.raspberry-pi.bootloader = "kernel";
+
+  hardware.raspberry-pi.config.all = {
+    dt-overlays = {
+      vc4-kms-v3d.enable = true;
+      disable-bt.enable = true; # no Bluetooth needed (and less power on the monitor's USB-C port)
+    };
+    options = {
+      # no rainbow square, no boot delay
+      disable_splash = { enable = true; value = 1; };
+      boot_delay = { enable = true; value = 0; };
+    };
+  };
+
+  # The panel overlay must come after vc4-kms-v3d (Waveshare's order); dt-overlays renders
+  # alphabetically, so it goes here. Panel + Goodix touch on the DSI1 port (the Pi 4's display port).
+  hardware.raspberry-pi.extra-config = ''
+    [all]
+    dtoverlay=vc4-kms-dsi-waveshare-panel,8_8_inch
+  '';
+
+  # Rotated to landscape in the kiosk (wlr-randr); touch follows through a libinput calibration
+  # matrix derived from the transform. If the picture is upside down, use "270".
+  services.revo-desk-display.enable = true;
+  services.revo-desk-display.transform = "90";
+
+  networking.networkmanager.enable = false;
+  networking.firewall.allowedTCPPorts = [ 22 ];
+  time.timeZone = "Europe/Berlin";
+  i18n.defaultLocale = "en_US.UTF-8";
+  console.keyMap = "us";
+
+  custom.autoUpgrade.enable = true;
+  custom.nixCleanup.enable = true;
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Small SD card and a slow CPU: keep few generations.
+  boot.loader.raspberry-pi.configurationLimit = 3;
+
+  services.openssh = {
+    enable = true;
+    settings = {
+      PermitRootLogin = "prohibit-password";
+      PasswordAuthentication = false;
+    };
+  };
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJTxrW9jRI2GrxpnAFUfOgz79+exH4zOQYV+Qw9Ge5MM lars@mandalore"
+  ];
+  services.avahi = {
+    enable = true; # desk-display.local
+    nssmdns4 = true;
+    publish = { enable = true; addresses = true; };
+  };
+
+  environment.systemPackages = with pkgs; [
+    vim
+    htop
+    git
+    raspberrypi-utils # vcgencmd get_throttled
+  ];
+
+  system.stateVersion = "26.05";
+}

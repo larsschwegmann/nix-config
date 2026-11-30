@@ -4,12 +4,14 @@
       "https://cachix.cachix.org"
       "https://nixpkgs.cachix.org"
       "https://nix-community.cachix.org"
+      "https://nixos-raspberrypi.cachix.org"
     ];
     trusted-public-keys = [
       "cachix.cachix.org-1:eWNHQldwUO7G2VkjpnjDbWwy4KQ/HNxht7H4SSoMckM="
       "nixpkgs.cachix.org-1:q91R6hxbwFvDqTSDKwDAV4T5PxqXGxswD8vhONFMeOE="
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
     ];
   };
   inputs = {
@@ -50,6 +52,10 @@
       url = "git+ssh://git@github.com/larsschwegmann/revo-timetracking";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Raspberry Pi vendor kernel, firmware and config.txt for the desk-display host. Keeps its own
+    # nixpkgs (26.05) so the kernel comes from its binary cache instead of being built.
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
   };
   outputs = inputs@{ self, nixpkgs, home-manager, ... }: {
     # Add hosts to configure here. Its nixosConfigurations.<hostname> as defined in configuration.nix
@@ -109,6 +115,18 @@
         ./hosts/kamino-revo/configuration.nix
         inputs.agenix.nixosModules.default
         inputs.revo.nixosModules.default
+      ];
+    };
+    # Raspberry Pi 4 desk display (aarch64). SD image: desk/README.md in revo-timetracking.
+    nixosConfigurations.desk-display = inputs.nixos-raspberrypi.lib.nixosSystem {
+      specialArgs = {
+        inherit inputs;
+        inherit (inputs) nixos-raspberrypi;
+      };
+      modules = [
+        { nixpkgs.hostPlatform = "aarch64-linux"; }
+        ./hosts/desk-display/configuration.nix
+        inputs.revo.nixosModules.desk-display
       ];
     };
     nixosConfigurations.inference-minion = nixpkgs.lib.nixosSystem {
