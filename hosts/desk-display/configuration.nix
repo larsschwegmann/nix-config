@@ -42,9 +42,19 @@
 
   # The panel overlay must come after vc4-kms-v3d (Waveshare's order); dt-overlays renders
   # alphabetically, so it goes here. Panel + Goodix touch on the DSI1 port (the Pi 4's display port).
+  #
+  # Power button (enclosure, hardware/desk-display/README.md in revo-timetracking): a momentary
+  # button from GPIO3 (pin 5) to GND (pin 6) shuts down; the same button wakes a halted Pi
+  # (firmware, needs the EEPROM's POWER_OFF_ON_HALT=0, the default). The button's LED ring hangs
+  # on GPIO26 (pin 37) through an NPN transistor: gpio-led with default-on lights it once the kernel
+  # is up, and leds-gpio turns it off at the end of shutdown. Not gpio-poweroff: it keeps the
+  # firmware from halting normally, so the button could no longer wake the Pi.
+  # GPIO2/3 are I2C-1: keep that bus off.
   hardware.raspberry-pi.extra-config = ''
     [all]
     dtoverlay=vc4-kms-dsi-waveshare-panel,8_8_inch
+    dtoverlay=gpio-shutdown
+    dtoverlay=gpio-led,gpio=26,label=power-ring,trigger=default-on
   '';
 
   # Rotated to landscape in the kiosk (wlr-randr); touch follows through a libinput calibration
