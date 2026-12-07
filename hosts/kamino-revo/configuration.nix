@@ -64,8 +64,8 @@ in
 
   # ------------------------------------------- prebuilt system for the desk display (hosts/desk-display)
   # The Pi 4 has under 1 GB of RAM: evaluating nix-config on it swapped until it froze (2026-12-07).
-  # So this host builds its system every night, after the 03:00 lock update and its own 04:00
-  # upgrade, and serves it: harmonia signs store paths with desk-cache-signing-key, nginx serves
+  # So this host builds its system every night, after its own 04:00 upgrade (with whatever
+  # flake.lock is on main then: the GitHub lock update runs hours late at times), and serves it: harmonia signs store paths with desk-cache-signing-key, nginx serves
   # them on :5000 with /desk-display, the newest system's store path. The Pi pulls that (desk-pull).
   # The few aarch64 derivations not in a cache build under emulation: the Proxmox host registers
   # qemu-aarch64 with binfmt (`apt install qemu-user-static binfmt-support`, fixed-binary flag, so

@@ -93,7 +93,7 @@ itself: it swapped until it froze. This host builds its system instead and the P
   qemu-aarch64 with binfmt's fixed-binary flag, so ARM programs run inside this container too
   (`nix.settings.extra-platforms = aarch64-linux`). Almost everything comes from the caches
   (cache.nixos.org, nixos-raspberrypi.cachix.org); only small derivations build under emulation.
-- `desk-display-build` (timer 04:45, after the 03:00 lock update and this host's upgrade) builds
+- `desk-display-build` (timer 04:45, after this host's 04:00 upgrade; it takes whatever `flake.lock` is on main then) builds
   `nixosConfigurations.desk-display` from `github:larsschwegmann/nix-config`, keeps it as a GC root
   (`/var/lib/desk-display-build/system`) and writes its store path to `current`.
 - harmonia (127.0.0.1:5001) serves this host's store, signed with `secrets/desk-cache-signing-key.age`
