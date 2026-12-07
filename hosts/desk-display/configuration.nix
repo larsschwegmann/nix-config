@@ -79,9 +79,12 @@
     restartIfChanged = false;
     unitConfig.X-StopOnRemoval = false;
     serviceConfig.Type = "oneshot";
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
     script = ''
       cache=http://192.168.36.211:5000 # kamino-revo
-      p=$(curl -fsS --max-time 30 "$cache/desk-display")
+      # Wi-Fi may still be coming up (the first run right after a boot failed to connect)
+      p=$(curl -fsS --max-time 30 --retry 10 --retry-delay 30 --retry-all-errors "$cache/desk-display")
       case "$p" in
         /nix/store/*-nixos-system-desk-display-*) ;;
         *) echo "unexpected system path: $p"; exit 1 ;;
