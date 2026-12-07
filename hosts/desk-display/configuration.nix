@@ -18,7 +18,6 @@
   imports = with nixos-raspberrypi.nixosModules; [
     raspberry-pi-4.base
     sd-image
-    ../../modules/auto-upgrade/auto-upgrade.nix
     ../../modules/nix-cleanup/nix-cleanup.nix
   ];
 
@@ -68,7 +67,49 @@
   i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = "us";
 
-  custom.autoUpgrade.enable = true;
+  # Updates: not custom.autoUpgrade. Evaluating nix-config needs more memory than the Pi has (it
+  # swapped until it froze, 2026-12-07), so kamino-revo builds this system every night at 04:45
+  # (desk-display-build there) and serves it signed; desk-pull fetches it at 05:30 and reboots into it. By hand:
+  # `systemctl start desk-pull` (after `systemctl start desk-display-build` on kamino-revo).
+  nix.settings.extra-trusted-public-keys = [ "kamino-revo-desk-1:h8feqgzNZXbIHxy8sR1xDeFtuH+mYJZmH7lObynL6LU=" ];
+  systemd.services.desk-pull = {
+    description = "Boot into the system kamino-revo built for this Pi";
+    path = with pkgs; [ coreutils curl systemd config.nix.package.out ];
+    # a new generation must not stop this unit halfway (as nixos-upgrade)
+    restartIfChanged = false;
+    unitConfig.X-StopOnRemoval = false;
+    serviceConfig.Type = "oneshot";
+    script = ''
+      cache=http://192.168.36.211:5000 # kamino-revo
+      p=$(curl -fsS --max-time 30 "$cache/desk-display")
+      case "$p" in
+        /nix/store/*-nixos-system-desk-display-*) ;;
+        *) echo "unexpected system path: $p"; exit 1 ;;
+      esac
+      if [ "$p" = "$(readlink -f /nix/var/nix/profiles/system)" ]; then
+        echo "up to date: $p"; exit 0
+      fi
+      # only paths signed by kamino-revo (or the usual caches) are accepted
+      nix-store --realise "$p" --option extra-substituters "$cache" >/dev/null
+      nix-env -p /nix/var/nix/profiles/system --set "$p"
+      # boot + reboot, not switch: config.txt changes need a reboot, and a live switch started
+      # getty@tty1, which stopped the kiosk (cage-tty1 conflicts with it)
+      "$p/bin/switch-to-configuration" boot
+      echo "rebooting into $p"
+      systemctl reboot
+    '';
+  };
+  systemd.timers.desk-pull = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "05:30";
+      # not Persistent: a run missed while off would reboot the Pi right after it came up, in use
+      Persistent = false;
+    };
+  };
+  # 1 GB on the SD card behind zram (which has the higher priority), for peaks like a Nix build.
+  swapDevices = [ { device = "/var/lib/swapfile"; size = 1024; } ];
+
   custom.nixCleanup.enable = true;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   # Small SD card and a slow CPU: keep few generations.

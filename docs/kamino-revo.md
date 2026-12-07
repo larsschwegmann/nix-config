@@ -83,3 +83,26 @@ exist before this branch reaches `main`.
   To deploy right away: update the `revo` entry in `flake.lock` (`nix flake update revo`), push, then on the host
   `nixos-rebuild switch --refresh --flake github:larsschwegmann/nix-config#kamino-revo`. Without `--refresh`, Nix
   reuses its cached `github:` ref for up to an hour and quietly rebuilds the previous commit.
+
+## Desk display builds
+
+The desk display (`hosts/desk-display`, a Pi 4 with under 1 GB of RAM) can't evaluate nix-config
+itself: it swapped until it froze. This host builds its system instead and the Pi pulls it.
+
+- One-time on the Proxmox host: `apt install qemu-user-static binfmt-support`. It registers
+  qemu-aarch64 with binfmt's fixed-binary flag, so ARM programs run inside this container too
+  (`nix.settings.extra-platforms = aarch64-linux`). Almost everything comes from the caches
+  (cache.nixos.org, nixos-raspberrypi.cachix.org); only small derivations build under emulation.
+- `desk-display-build` (timer 04:45, after the 03:00 lock update and this host's upgrade) builds
+  `nixosConfigurations.desk-display` from `github:larsschwegmann/nix-config`, keeps it as a GC root
+  (`/var/lib/desk-display-build/system`) and writes its store path to `current`.
+- harmonia (127.0.0.1:5001) serves this host's store, signed with `secrets/desk-cache-signing-key.age`
+  (public key `kamino-revo-desk-1:h8feqgzNZXbIHxy8sR1xDeFtuH+mYJZmH7lObynL6LU=`, trusted on the Pi).
+  nginx on :5000 (LAN only) proxies it and serves `/desk-display`, the newest system's path.
+- On the Pi, `desk-pull` (05:30) fetches that path, realises it from here, and reboots into it if it
+  changed. The Pi accepts only paths signed by this key or the public caches.
+- By hand: `systemctl start desk-display-build` here, then `systemctl start desk-pull` on the Pi
+  (it reboots). Logs: `journalctl -u desk-display-build` / `journalctl -u desk-pull`.
+- A new signing key: generate one (`nix key generate-secret --key-name kamino-revo-desk-2`), encrypt
+  it with `scripts/encrypt-secret.sh desk-cache-signing-key`, and put the public key into
+  `hosts/desk-display` before deploying this host, so the Pi trusts both for one round.

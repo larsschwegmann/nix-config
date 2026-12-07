@@ -27,6 +27,8 @@ in {
   "hoard-sync-s3manager-htpasswd.age".publicKeys = [ lars lars-age kamino-hoard-sync ];
   # Revo (hosts/kamino-revo): read-only deploy key for the private revo-timetracking repo.
   "revo-deploy-key.age".publicKeys = [ lars lars-age kamino-revo ];
+  # Revo: kamino-revo signs the desk display's prebuilt system with it (hosts/kamino-revo, desk-display-build).
+  "desk-cache-signing-key.age".publicKeys = [ lars lars-age kamino-revo ];
   # Only for a standalone host with tls = "builtin" (ops/hoard-sync-migration.md in the private hoardapp repo).
   "hoard-sync-cloudflare-env.age".publicKeys = [ lars lars-age ];
 }
