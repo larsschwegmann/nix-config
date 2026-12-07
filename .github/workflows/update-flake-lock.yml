@@ -2,7 +2,10 @@ name: Update flake.lock
 
 on:
   schedule:
-    - cron: "0 2 * * *" # nightly at 02:00 UTC
+    # Off the full hour: GitHub delays scheduled runs at :00 the most (they ran 8-10 h late in
+    # Nov-Dec 2026, around 11:00 Berlin). The hosts don't depend on when it lands: each nightly
+    # upgrade or desk-display build takes whatever flake.lock is on main at that moment.
+    - cron: "23 0 * * *" # nightly at 00:23 UTC
   workflow_dispatch:
 
 permissions:
