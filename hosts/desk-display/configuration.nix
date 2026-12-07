@@ -68,7 +68,7 @@
   console.keyMap = "us";
 
   # Updates: not custom.autoUpgrade. Evaluating nix-config needs more memory than the Pi has (it
-  # swapped until it froze, 2026-12-07), so kamino-revo builds this system every night at 04:45
+  # swapped until it froze, 2026-12-07), so kamino-revo builds this system every night at 02:30 UTC
   # (desk-display-build there) and serves it signed; desk-pull fetches it at 05:30 and reboots into it. By hand:
   # `systemctl start desk-pull` (after `systemctl start desk-display-build` on kamino-revo).
   nix.settings.extra-trusted-public-keys = [ "kamino-revo-desk-1:h8feqgzNZXbIHxy8sR1xDeFtuH+mYJZmH7lObynL6LU=" ];
