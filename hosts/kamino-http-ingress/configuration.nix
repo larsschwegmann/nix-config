@@ -148,11 +148,12 @@ in
             };
           };
         };
-        # Revo time tracking on kamino-revo
+        # Revo time tracking on kamino-revo: home network (and the Fritzbox VPN) only, see lan-only
         time = {
           rule = "Host(`time.0x4c53.net`)";
           entryPoints = [ "websecure" ];
           service = "revo";
+          middlewares = [ "lan-only" ];
           tls = {
             domains = {
               main = [ "0x4c53.net" ];
@@ -184,6 +185,14 @@ in
           };
         };
       };
+
+      # cloudgw forwards the internet without masquerading, so outside requests arrive over wg0
+      # with their public source address and get a 403. LAN clients resolve the name to this host
+      # (unbound below) and come from the home subnet; Fritzbox VPN clients get addresses in it too.
+      http.middlewares.lan-only.ipAllowList.sourceRange = [
+        "192.168.36.0/24"
+        "127.0.0.1/32"
+      ];
 
       http.services = {
         jellyfin = {

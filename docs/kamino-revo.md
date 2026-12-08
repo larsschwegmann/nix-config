@@ -68,10 +68,14 @@ exist before this branch reaches `main`.
 
 6. **Ingress.** kamino-http-ingress picks up the route on its next auto-upgrade (04:00), or now:
    `nixos-rebuild switch --flake github:larsschwegmann/nix-config#kamino-http-ingress` on that host.
-   The ACME wildcard `*.0x4c53.net` already covers `time.0x4c53.net`. From outside it needs its own
-   Cloudflare record (there is no wildcard): A `91.107.225.201` (cloudgw), DNS only, like jellyfin.
+   The ACME wildcard `*.0x4c53.net` already covers `time.0x4c53.net`. The app is reachable from the
+   home network only (since 2026-12-08): the router's `lan-only` middleware allows 192.168.36.0/24,
+   where LAN and Fritzbox VPN clients are, and answers 403 to anything that comes in through cloudgw.
+   On the LAN the name resolves to the ingress through its unbound; the Fritzbox's own DNS answers
+   with the public record (A `91.107.225.201`, cloudgw), which then gets the 403, so a VPN client
+   needs 192.168.36.123 as its DNS server.
 
-7. **Check.** `https://time.0x4c53.net` on the LAN and from outside. In the web app, Settings → API
+7. **Check.** `https://time.0x4c53.net` on the LAN (works) and from outside (403). In the web app, Settings → API
    tokens → create one for the menubar app, and set the app's server URL to `https://time.0x4c53.net`.
 
 ## Operations
