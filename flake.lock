@@ -342,11 +342,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1796731534,
-        "narHash": "sha256-C+stTT3RaNv2b/37JkcfNBQr5jjkVtlr3KYDFXtlbn0=",
+        "lastModified": 1796731864,
+        "narHash": "sha256-QCm3p1eGPgW5EO7CMSSy7k+UcVrXN46mu/Dnep2CPP4=",
         "ref": "refs/heads/main",
-        "rev": "94b43539cb2ecf43aff57fcc8d6071df3f1e0c03",
-        "revCount": 50,
+        "rev": "b175272afe189ada1394e5423a81ab6395b50909",
+        "revCount": 51,
         "type": "git",
         "url": "ssh://git@github.com/larsschwegmann/revo-timetracking"
       },
