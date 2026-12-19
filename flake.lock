@@ -200,6 +200,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-2611": {
+      "locked": {
+        "lastModified": 1797538450,
+        "narHash": "sha256-L+QR2/Mrnz3s/osFfYnHwhWvRuLm4gRwi0CdcWtnN8Y=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "d33083e70a19ddc785e800fe616d5458c4651efb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1797460341,
@@ -364,6 +380,7 @@
         "home-manager-unstable": "home-manager-unstable",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_2",
+        "nixpkgs-2611": "nixpkgs-2611",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "revo": "revo"
       }

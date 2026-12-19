@@ -21,6 +21,7 @@ modules/               # Reusable NixOS modules with custom.* option namespace
 | **kamino-http-ingress** | HTTP reverse proxy/ingress (Traefik, ACME for 0x4c53.net and hoardapp.dev, Unbound split DNS; routes jellyfin, plex, time, sync) | Proxmox LXC container |
 | **kamino-revo** | Revo time tracking: `time.0x4c53.net` (private `revo` input, Postgres, nightly pg_dump). Setup: `docs/kamino-revo.md` | Proxmox LXC container |
 | **kamino-hoard-sync** | Hoard Sync: `sync.hoardapp.dev` + `sync-staging.hoardapp.dev`, Garage, Postgres, Litestream | Proxmox LXC container |
+| **kamino-claude** | Always-on Claude Code: Remote Control server (tmux, user `lars`, no sudo), rootless podman, nix-ld, direnv, Xvfb `:99` + Chromium for screenshots. Setup: `docs/kamino-claude.md` | Proxmox LXC container |
 
 The `kamino-*` hosts are Proxmox LXC containers (privileged, `sandbox = false`). `mustafar` is the only desktop host and uses home-manager for user-level config.
 
@@ -56,7 +57,7 @@ nix flake update
 
 ## Flake Inputs
 
-- `nixpkgs` (nixos-25.11) / `nixpkgs-unstable`
+- `nixpkgs` (nixos-25.11) / `nixpkgs-unstable` / `nixpkgs-2611` (nixos-26.11, only kamino-claude so far)
 - `home-manager` (release-25.11) / `home-manager-unstable`
 - `disko` — declarative disk partitioning (used by mustafar)
 - `agenix` — secrets as `secrets/*.age`, recipients in `secrets/secrets.nix`; encrypt with `scripts/encrypt-secret.sh` (brew `age`). This repo is public: never commit plaintext secrets

@@ -19,6 +19,8 @@
       url = "github:nixos/nixpkgs/nixos-25.11";
     };
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Newer stable for hosts set up since its release (kamino-claude); the rest move over in time.
+    nixpkgs-2611.url = "github:nixos/nixpkgs/nixos-26.11";
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -115,6 +117,14 @@
         ./hosts/kamino-revo/configuration.nix
         inputs.agenix.nixosModules.default
         inputs.revo.nixosModules.default
+      ];
+    };
+    # Always-on Claude Code box (Remote Control, podman, Xvfb), on NixOS 26.11. Setup: docs/kamino-claude.md.
+    nixosConfigurations.kamino-claude = inputs.nixpkgs-2611.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = {inherit inputs;};
+      modules = [
+        ./hosts/kamino-claude/configuration.nix
       ];
     };
     # Raspberry Pi 4 desk display (aarch64). SD image: desk/README.md in revo-timetracking.

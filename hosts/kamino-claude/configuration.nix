@@ -1,0 +1,275 @@
+# Always-on Claude Code box as a Proxmox LXC. A Remote Control server runs as lars in tmux, so
+# sessions can be opened from the Claude app on any device; the desktop app can also reach it over
+# SSH. Build tools come from each project's flake (direnv), containers from rootless podman, and a
+# virtual X display (Xvfb :99) lets browsers run and screenshots be taken. Setup: docs/kamino-claude.md.
+#
+# This container is the safety boundary for an agent with broad permissions: lars has no sudo,
+# and it holds no agenix secrets and no keys to the other hosts.
+
+{
+  config,
+  lib,
+  pkgs,
+  modulesPath,
+  ...
+}:
+
+let
+  display = ":99";
+  codeDir = "/home/lars/code";
+
+  # Started by claude-rc.service inside tmux (the server asks questions on first run and shows its
+  # QR code there: `tmux attach -t claude`). A login shell, so PATH matches an SSH login. If the
+  # server exits (~10 min without network, say), it starts again after a pause.
+  claudeRc = pkgs.writeShellScript "claude-rc" ''
+    cd ${codeDir}
+    while true; do
+      ${pkgs.bashInteractive}/bin/bash -lc 'claude remote-control --name kamino-claude'
+      echo "claude remote-control exited ($?), restarting in 15 s"
+      sleep 15
+    done
+  '';
+in
+{
+  imports = [
+    (modulesPath + "/virtualisation/proxmox-lxc.nix")
+    ../../modules/auto-upgrade/auto-upgrade.nix
+    ../../modules/nix-cleanup/nix-cleanup.nix
+  ];
+
+  custom.autoUpgrade.enable = true;
+  custom.nixCleanup.enable = true;
+  nix.settings = {
+    sandbox = false;
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+  };
+  proxmoxLXC = {
+    manageNetwork = false;
+    privileged = true;
+  };
+
+  networking.hostName = "kamino-claude";
+  networking.hostId = "c1a0de5e";
+
+  # ------------------------------------------------------------------------------------- user
+  users.users.lars = {
+    isNormalUser = true;
+    description = "Lars (Claude Code)";
+    # User services (claude-rc, xvfb) run from boot, without a login.
+    linger = true;
+    # Rootless podman needs subordinate uid/gid ranges.
+    autoSubUidGidRange = true;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJTxrW9jRI2GrxpnAFUfOgz79+exH4zOQYV+Qw9Ge5MM lars@mandalore"
+    ];
+  };
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJTxrW9jRI2GrxpnAFUfOgz79+exH4zOQYV+Qw9Ge5MM lars@mandalore"
+  ];
+
+  # The native Claude Code installer puts its launcher in ~/.local/bin and updates itself there.
+  environment.localBinInPath = true;
+
+  services.openssh = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      PermitRootLogin = "prohibit-password";
+      PasswordAuthentication = false;
+    };
+  };
+  # mosh survives the phone switching networks better than plain SSH.
+  programs.mosh.enable = true;
+
+  # --------------------------------------------------------------------------------- dev tools
+  # Prebuilt binaries (Claude Code's native build, npm/pip packages with native code, browsers
+  # downloaded by Playwright) expect a normal Linux loader and libraries.
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      stdenv.cc.cc
+      zlib
+      zstd
+      openssl
+      curl
+      icu
+      libuuid
+      libxml2
+      sqlite
+      expat
+      # browsers (Playwright's Chromium/Firefox, Electron)
+      glib
+      nss
+      nspr
+      dbus
+      atk
+      at-spi2-atk
+      at-spi2-core
+      cups
+      libdrm
+      mesa
+      libgbm
+      libxkbcommon
+      alsa-lib
+      pango
+      cairo
+      gtk3
+      fontconfig
+      freetype
+      libx11
+      libxcomposite
+      libxdamage
+      libxext
+      libxfixes
+      libxrandr
+      libxcb
+      libxcursor
+      libxi
+      libxtst
+      libxshmfence
+    ];
+  };
+
+  # Each project's flake.nix brings its own toolchain: `use flake` in .envrc.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
+  programs.git = {
+    enable = true;
+    config = {
+      init.defaultBranch = "main";
+      push.autoSetupRemote = true;
+      pull.rebase = true;
+    };
+  };
+
+  environment.systemPackages = with pkgs; [
+    # basics
+    vim
+    wget
+    curl
+    htop
+    tmux
+    tree
+    file
+    unzip
+    zip
+    jq
+    yq-go
+    ripgrep
+    fd
+    gh
+    git-lfs
+    openssh
+    rsync
+    # toolchains for things without a flake (projects with one use direnv)
+    gcc
+    gnumake
+    cmake
+    pkg-config
+    nodejs_22
+    pnpm
+    python3
+    uv
+    rustup
+    go
+    nixfmt
+    nil
+    # containers
+    podman-compose
+    # display, browser, screenshots
+    chromium
+    xdotool
+    scrot
+    imagemagick
+    x11vnc
+  ];
+
+  # ------------------------------------------------------------------------------- containers
+  # Rootless podman: lars runs containers as themself, in their own user namespace.
+  # The LXC needs nesting=1 and fuse=1 (docs/kamino-claude.md).
+  virtualisation.podman = {
+    enable = true;
+    # `docker` and `docker compose` resolve to podman, for scripts and READMEs that assume Docker.
+    dockerCompat = true;
+    defaultNetwork.settings.dns_enabled = true;
+    autoPrune.enable = true;
+  };
+  # Short names like `alpine` resolve on Docker Hub.
+  virtualisation.containers.registries.settings.unqualified-search-registries = [ "docker.io" ];
+
+  # ---------------------------------------------------------------------------------- display
+  # A virtual 1920x1080 X display for headed browsers and screenshots
+  # (`scrot /tmp/s.png`, `import -window root /tmp/s.png`). Every shell and service sees it.
+  environment.sessionVariables.DISPLAY = display;
+  fonts.packages = with pkgs; [
+    dejavu_fonts
+    noto-fonts
+    noto-fonts-color-emoji
+    liberation_ttf
+  ];
+
+  systemd.user.services.xvfb = {
+    description = "Virtual X display ${display}";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.xorg-server}/bin/Xvfb ${display} -screen 0 1920x1080x24 -nolisten tcp";
+      Restart = "on-failure";
+    };
+  };
+  # A window manager, so browser windows get placed and sized like on a desktop.
+  systemd.user.services.openbox = {
+    description = "Openbox on ${display}";
+    wantedBy = [ "default.target" ];
+    after = [ "xvfb.service" ];
+    requires = [ "xvfb.service" ];
+    environment.DISPLAY = display;
+    serviceConfig = {
+      ExecStart = "${pkgs.openbox}/bin/openbox";
+      Restart = "on-failure";
+    };
+  };
+  # Watch the display: `ssh -L 5900:localhost:5900 lars@kamino-claude`, then a VNC client on
+  # localhost:5900. Listens on localhost only, so no password; started on demand:
+  #   systemctl --user start x11vnc
+  systemd.user.services.x11vnc = {
+    description = "VNC view of ${display} (localhost only)";
+    after = [ "xvfb.service" ];
+    requires = [ "xvfb.service" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.x11vnc}/bin/x11vnc -display ${display} -localhost -forever -shared -nopw -quiet";
+      Restart = "on-failure";
+    };
+  };
+
+  # ----------------------------------------------------------------------- Claude Code server
+  # `claude remote-control` in tmux session "claude", from ~/code. Off until the one-time setup
+  # (install, `claude auth login`, accepting the Remote Control and trust prompts) is done:
+  #   systemctl --user enable --now claude-rc
+  # A rebuild doesn't restart it (user units aren't restarted on switch), so sessions keep running
+  # through autoUpgrade.
+  systemd.user.services.claude-rc = {
+    description = "Claude Code Remote Control server";
+    after = [
+      "network-online.target"
+      "openbox.service"
+    ];
+    wants = [ "openbox.service" ];
+    environment.DISPLAY = display;
+    serviceConfig = {
+      Type = "forking";
+      ExecStart = "${pkgs.tmux}/bin/tmux new-session -d -s claude ${claudeRc}";
+      ExecStop = "${pkgs.tmux}/bin/tmux kill-session -t claude";
+      Restart = "on-failure";
+      RestartSec = 30;
+    };
+  };
+  systemd.tmpfiles.rules = [ "d ${codeDir} 0755 lars users -" ];
+
+  system.stateVersion = "26.11";
+}
