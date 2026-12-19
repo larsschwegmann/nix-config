@@ -29,7 +29,7 @@ The `kamino-*` hosts are Proxmox LXC containers (privileged, `sandbox = false`).
 
 Modules live in `modules/` and follow the `custom.*` option pattern with `enable` toggles:
 
-- **`custom.autoUpgrade`** — Auto-rebuild from `github:larsschwegmann/nix-config` on a schedule
+- **`custom.autoUpgrade`** — Auto-rebuild from `github:larsschwegmann/nix-config` on a schedule. `remoteTrigger.enable` (all kamino-* hosts) lets kamino-claude's key run only `deploy` (that upgrade, now), `status` and `logs <unit> [lines]` as root: from kamino-claude, `ssh kamino-revo deploy`, `ssh self deploy`
 - **`custom.nixCleanup`** — Periodic nix store garbage collection and optimisation
 - **`custom.hoardSync`** — The whole Hoard Sync service (instances from the private `hoard` flake input, Garage, Postgres, backups, firewall, secrets); hosts only set `tls` and `trustedProxy`. Setup and moving hosts: `ops/` in the private hoardapp repo
 - **`modules/1password/`** — 1Password GUI + browser integration (imported directly, no enable toggle)

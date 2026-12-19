@@ -23,6 +23,8 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
   04:00 auto-upgrade does, now: switch to main on GitHub), `status`, and `logs <unit> [lines]`.
   So the loop is: change, push to main, `ssh kamino-revo deploy`, check. `ssh self deploy`
   applies this host's own config. Revoke: drop the key from `remoteTrigger.keys`.
+  Right after a push, GitHub can serve the old main for about a minute: if `deploy` reports the
+  previous system, wait and run it again.
 
 ## First-time setup
 
