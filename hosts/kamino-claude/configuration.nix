@@ -3,8 +3,8 @@
 # SSH. Build tools come from each project's flake (direnv), containers from rootless podman, and a
 # virtual X display (Xvfb :99) lets browsers run and screenshots be taken. Setup: docs/kamino-claude.md.
 #
-# This container is the safety boundary for an agent with broad permissions: lars has no sudo,
-# and it holds no agenix secrets and no keys to the other hosts.
+# This container is the safety boundary for an agent with broad permissions: lars has no sudo, it
+# holds no agenix secrets, and its key only reaches the other hosts' deploy trigger (no shell).
 
 {
   config,
@@ -38,6 +38,7 @@ in
   ];
 
   custom.autoUpgrade.enable = true;
+  custom.autoUpgrade.remoteTrigger.enable = true; # kamino-claude may deploy main now (modules/auto-upgrade)
   custom.nixCleanup.enable = true;
   nix.settings = {
     sandbox = false;
@@ -83,6 +84,54 @@ in
   };
   # mosh survives the phone switching networks better than plain SSH.
   programs.mosh.enable = true;
+
+  # ------------------------------------------------------------------------- deploy and secrets
+  # lars's own key (~/.ssh/id_ed25519, made on this host) reaches the kamino hosts only through
+  # their remote trigger (modules/auto-upgrade): `ssh kamino-revo deploy`, `ssh kamino-revo status`,
+  # `ssh kamino-revo logs revo-api 200`. `ssh self deploy` applies this host's own config.
+  programs.ssh.extraConfig = ''
+    Host kamino-prusalink
+      HostName 192.168.36.122
+    Host kamino-immich
+      HostName 192.168.36.121
+    Host kamino-http-ingress
+      HostName 192.168.36.123
+    Host kamino-hoard-sync
+      HostName 192.168.36.210
+    Host kamino-revo
+      HostName 192.168.36.211
+    Host self
+      HostName 127.0.0.1
+      HostKeyAlias kamino-claude
+    Host kamino-* self
+      User root
+      IdentityFile ~/.ssh/id_ed25519
+      IdentitiesOnly yes
+      StrictHostKeyChecking accept-new
+  '';
+  programs.ssh.knownHosts = {
+    "github.com".publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+    # Host keys as in secrets/secrets.nix; the others are learned on first use (accept-new).
+    kamino-revo.publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFWgGKci5V8DR8ChaIuJBOJ1QE11jA8Hdwqf/Fu0A2mI";
+    kamino-hoard-sync.publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKOOI1I9t8Xph4JyolwRA6wfdXesKRQaM8fLss8IHqZL";
+    kamino-http-ingress.publicKey =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA51CR4/jH7W/MCuI0p4zYaW31tqWuvTejpX9f6ECX/8";
+  };
+
+  # 1Password CLI with a service account that only sees the "Claude" vault (docs/kamino-claude.md).
+  # The token sits in ~/.config/op/service-account-token (0600); every login shell, so also the
+  # Claude server, gets it as OP_SERVICE_ACCOUNT_TOKEN: `op read "op://Claude/<item>/<field>"`,
+  # `op run --env-file=.env.op -- <command>`. No unlock, no desktop app.
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "1password-cli" ];
+  environment.extraInit = ''
+    if [ -r "$HOME/.config/op/service-account-token" ]; then
+      OP_SERVICE_ACCOUNT_TOKEN="$(cat "$HOME/.config/op/service-account-token")"
+      export OP_SERVICE_ACCOUNT_TOKEN
+    fi
+  '';
 
   # --------------------------------------------------------------------------------- dev tools
   # Prebuilt binaries (Claude Code's native build, npm/pip packages with native code, browsers
@@ -164,6 +213,7 @@ in
     ripgrep
     fd
     gh
+    _1password-cli
     git-lfs
     openssh
     rsync

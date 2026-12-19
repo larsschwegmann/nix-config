@@ -14,9 +14,15 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
 - **Containers**: rootless podman for `lars`. `docker` / `docker compose` are aliases for it.
 - **Display**: Xvfb on `:99` (1920x1080) with openbox. `DISPLAY` is set everywhere, so Chromium can
   run headed and `scrot /tmp/shot.png` takes a screenshot Claude can read and send in the chat.
-- **Safety**: `lars` has no sudo and the host holds no agenix secrets or keys to other hosts.
-  GitHub access is a credential of its own (step 5). System changes go through this repo and a
-  rebuild as root, like every other host.
+- **Safety**: `lars` has no sudo and the host holds no agenix secrets. Its credentials are its
+  own and revocable one by one: an SSH key made on the box, a GitHub token (step 5), and a 1Password
+  service account that only sees the "Claude" vault (step 9). Your personal keys and vaults never
+  reach it.
+- **Deploying**: the box's key can't open a shell anywhere. On the kamino hosts it can only run a
+  forced command (`custom.autoUpgrade.remoteTrigger`, modules/auto-upgrade): `deploy` (what the
+  04:00 auto-upgrade does, now: switch to main on GitHub), `status`, and `logs <unit> [lines]`.
+  So the loop is: change, push to main, `ssh kamino-revo deploy`, check. `ssh self deploy`
+  applies this host's own config. Revoke: drop the key from `remoteTrigger.keys`.
 
 ## First-time setup
 
@@ -106,6 +112,22 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
    claude mcp add --scope user playwright -- npx -y @playwright/mcp@latest \
      --executable-path /run/current-system/sw/bin/chromium
    ```
+
+9. **1Password, a vault for Claude only.** In 1Password (web or app):
+   1. Create a vault named `Claude`. Put in only what the agent may read (dev API keys, test
+      logins); never copy personal SSH keys or cards there.
+   2. Developer → Service Accounts → new service account with read access to `Claude` only
+      (service accounts can't be given your Private vault).
+   3. On the box, paste the token (it is shown once):
+
+      ```bash
+      mkdir -p ~/.config/op && install -m 600 /dev/stdin ~/.config/op/service-account-token
+      # paste, then Ctrl+D
+      ```
+
+   New logins and the Claude server (after `systemctl --user restart claude-rc`) then have
+   `OP_SERVICE_ACCOUNT_TOKEN`. Check with `op vault list`. Revoke the service account in
+   1Password to cut access off.
 
 ## Day to day
 

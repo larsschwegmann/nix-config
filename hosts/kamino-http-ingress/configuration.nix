@@ -25,6 +25,7 @@ in
   ];
 
   custom.autoUpgrade.enable = true;
+  custom.autoUpgrade.remoteTrigger.enable = true; # kamino-claude may deploy main now (modules/auto-upgrade)
   custom.nixCleanup.enable = true;
   nix.settings = {
     sandbox = false;
