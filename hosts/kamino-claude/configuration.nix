@@ -113,10 +113,13 @@ in
     "github.com".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     # Host keys as in secrets/secrets.nix; the others are learned on first use (accept-new).
+    kamino-revo.hostNames = [ "192.168.36.211" ];
     kamino-revo.publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFWgGKci5V8DR8ChaIuJBOJ1QE11jA8Hdwqf/Fu0A2mI";
+    kamino-hoard-sync.hostNames = [ "192.168.36.210" ];
     kamino-hoard-sync.publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKOOI1I9t8Xph4JyolwRA6wfdXesKRQaM8fLss8IHqZL";
+    kamino-http-ingress.hostNames = [ "192.168.36.123" ];
     kamino-http-ingress.publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA51CR4/jH7W/MCuI0p4zYaW31tqWuvTejpX9f6ECX/8";
   };
