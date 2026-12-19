@@ -192,7 +192,7 @@ in
 
   # ------------------------------------------------------------------------------- containers
   # Rootless podman: lars runs containers as themself, in their own user namespace.
-  # The LXC needs nesting=1 and fuse=1 (docs/kamino-claude.md).
+  # The LXC needs nesting=1, fuse=1 and /dev/net/tun for pasta networking (docs/kamino-claude.md).
   virtualisation.podman = {
     enable = true;
     # `docker` and `docker compose` resolve to podman, for scripts and READMEs that assume Docker.
@@ -210,6 +210,7 @@ in
   fonts.packages = with pkgs; [
     dejavu_fonts
     noto-fonts
+    noto-fonts-cjk-sans
     noto-fonts-color-emoji
     liberation_ttf
   ];
@@ -248,13 +249,15 @@ in
   };
 
   # ----------------------------------------------------------------------- Claude Code server
-  # `claude remote-control` in tmux session "claude", from ~/code. Off until the one-time setup
-  # (install, `claude auth login`, accepting the Remote Control and trust prompts) is done:
-  #   systemctl --user enable --now claude-rc
-  # A rebuild doesn't restart it (user units aren't restarted on switch), so sessions keep running
-  # through autoUpgrade.
+  # `claude remote-control` in tmux session "claude", from ~/code. Starts with lars's user manager
+  # (at boot, through linger) once Claude Code is signed in (`claude auth login`); before that it is
+  # skipped. Start it by hand right after signing in: `systemctl --user start claude-rc`, then
+  # `tmux attach -t claude` to answer its first-run prompts. A rebuild doesn't restart it (user
+  # units aren't restarted on switch), so sessions keep running through autoUpgrade.
   systemd.user.services.claude-rc = {
     description = "Claude Code Remote Control server";
+    wantedBy = [ "default.target" ];
+    unitConfig.ConditionPathExists = "%h/.claude/.credentials.json";
     after = [
       "network-online.target"
       "openbox.service"

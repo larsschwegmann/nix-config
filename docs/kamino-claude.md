@@ -21,13 +21,15 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
 ## First-time setup
 
 1. **LXC.** On the Proxmox host (root@192.168.36.254). `fuse=1` is for podman's overlay storage,
-   `nesting=1` for its user namespaces (and Chromium's sandbox).
+   `nesting=1` for its user namespaces (and Chromium's sandbox), `/dev/net/tun` for rootless
+   container networking (pasta: "Failed to set up tap device" without it).
 
    ```bash
    pct create 215 local:vztmpl/nixos-image-lxc-proxmox-25.05pre-git-x86_64-linux.tar.xz \
      --hostname kamino-claude --ostype nixos --unprivileged 0 --features nesting=1,fuse=1 \
      --cores 8 --memory 16384 --swap 4096 --rootfs local-zfs:96 \
      --net0 name=eth0,bridge=vmbr0,ip=192.168.36.215/24,gw=192.168.36.1,type=veth \
+     --dev0 path=/dev/net/tun \
      --onboot 1 --ssh-public-keys <your key>.pub --cmode console
    pct start 215
    ```
@@ -43,6 +45,10 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
      -c nixos-rebuild switch --flake github:larsschwegmann/nix-config#kamino-claude
    ```
 
+   The switch from the old template hangs at "reload dbus-broker" (26.11 replaces dbus-daemon
+   with dbus-broker). By then the new system is installed, so restart the container:
+   `pct reboot 215` on the Proxmox host (done 2026-12-19).
+
    From then on `autoUpgrade` rebuilds it at 04:00. That doesn't restart the Claude server:
    NixOS doesn't restart user services on switch.
 
@@ -52,6 +58,9 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
    curl -fsSL https://claude.ai/install.sh | bash   # ~/.local/bin/claude, updates itself
    claude auth login                                # claude.ai account, not an API key
    ```
+
+   `claude auth login` prints a URL: open it on any device, sign in, and paste the code it shows
+   back into the terminal. The login is kept in `~/.claude/.credentials.json`.
 
    Remote Control needs this full claude.ai login. `claude setup-token` /
    `CLAUDE_CODE_OAUTH_TOKEN` don't work for it, and neither does `ANTHROPIC_API_KEY`.
@@ -83,10 +92,10 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
 
    Accept both, check the session shows up in the Claude app, then Ctrl+C.
 
-7. **Enable the service**:
+7. **Start the service.** It starts by itself at boot once you're signed in; the first time:
 
    ```bash
-   systemctl --user enable --now claude-rc
+   systemctl --user start claude-rc
    tmux attach -t claude    # watch it; detach with Ctrl+B D; spacebar shows the QR code
    ```
 
