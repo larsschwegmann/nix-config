@@ -98,6 +98,11 @@ must exist before this branch reaches `main`.
 - CLI: `sudo -u ganggang ganggang groups`, `sudo -u ganggang ganggang feedback` (what members wrote
   to the bot; `--done <id>` marks it handled).
 - Backups: `ls /var/backup/ganggang`; restore with `runuser -u ganggang -- pg_restore --clean -d ganggang <file>`.
+- Event detection (v1.1+): needs `secrets/ganggang-openrouter-key.age`
+  (`printf %s "$KEY" | scripts/encrypt-secret.sh ganggang-openrouter-key`) and 8 GB RAM for the
+  classifier (`pct set 216 --memory 8192` on kamino). Each group switches it on in the app.
+- Birthdays for everyone at once: `sudo -u ganggang ganggang birthday --file <file>` with lines like
+  `@kevin 24.12.1996`, then delete the file; `ganggang birthdays` lists them.
 - Updating: push to ganggang-events' `main`; the nightly lock update and auto-upgrade deploy it. Right
   away: `nix flake update ganggang`, push, then on the host
   `nixos-rebuild switch --refresh --flake github:larsschwegmann/nix-config#kamino-ganggang`.

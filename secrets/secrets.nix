@@ -31,6 +31,8 @@ in {
   # from @BotFather (the production bot; local development uses a separate dev bot).
   "ganggang-deploy-key.age".publicKeys = [ lars lars-age kamino-ganggang ];
   "ganggang-bot-token.age".publicKeys = [ lars lars-age kamino-ganggang ];
+  # OpenRouter key for event detection (stage 2); the key has a monthly credit limit on openrouter.ai
+  "ganggang-openrouter-key.age".publicKeys = [ lars lars-age kamino-ganggang ];
   "revo-deploy-key.age".publicKeys = [ lars lars-age kamino-revo ];
   # Revo: kamino-revo signs the desk display's prebuilt system with it (hosts/kamino-revo, desk-display-build).
   "desk-cache-signing-key.age".publicKeys = [ lars lars-age kamino-revo ];
