@@ -340,21 +340,16 @@ in
     }];
   };
 
-  # Policy routing: responses from 192.168.91.2 route back through the tunnel.
-  # Cannot use postSetup/postShutdown with networkd, so we use a systemd service instead.
-  systemd.services.wg0-policy-routing = {
-    description = "WireGuard policy routing for wg0";
-    after = [ "systemd-networkd.service" ];
-    requires = [ "systemd-networkd.service" ];
-    wantedBy = [ "multi-user.target" ];
-    path = [ pkgs.iproute2 ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${pkgs.iproute2}/bin/ip rule add from 192.168.91.2 table 51820 priority 100";
-      ExecStop = "${pkgs.iproute2}/bin/ip rule del from 192.168.91.2 table 51820 priority 100";
-    };
-  };
+  # Policy routing: responses from 192.168.91.2 route back through the tunnel. Owned by networkd itself:
+  # it drops rules it didn't make whenever it reloads (every switch that touches the network), which left
+  # the old oneshot `ip rule add` service "active" without its rule and the public path dead.
+  systemd.network.networks."40-wg0".routingPolicyRules = [
+    {
+      From = "192.168.91.2";
+      Table = 51820;
+      Priority = 100;
+    }
+  ];
 
   # Trust all traffic on the tunnel interface
   networking.firewall.trustedInterfaces = [ "wg0" ];
