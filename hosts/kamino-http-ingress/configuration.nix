@@ -18,6 +18,10 @@ let
   revoAddress = "192.168.36.211";
   # kamino-ganggang's static IP (Proxmox), where Traefik forwards ganggang.0x4c53.net to.
   ganggangAddress = "192.168.36.212";
+  # Fixed IPv6 (ULA of the home network) for unbound, so the Fritzbox can hand it out as the local
+  # DNSv6 server. Otherwise clients also get the Fritzbox's own IPv6 DNS, which answers *.0x4c53.net with
+  # the public address; after a hiccup some (Chrome, the desk display) stay there and hit lan-only's 403.
+  dnsAddress6 = "fd2a:d7c6:f726::53";
 in
 {
   imports = [
@@ -38,6 +42,12 @@ in
   };
 
   networking.hostName = "kamino-http-ingress";
+  networking.interfaces.eth0.ipv6.addresses = [
+    {
+      address = dnsAddress6;
+      prefixLength = 64;
+    }
+  ];
   networking.hostId = "3a11c6dc";
 
   # security.pam.services.sshd.allowNullPassword = true;
@@ -270,11 +280,14 @@ in
         interface = [
           "0.0.0.0"
           "::1"
+          dnsAddress6
         ];
+        ip-freebind = true; # bind dnsAddress6 even if unbound starts before eth0 has it
         access-control = [
           "192.168.0.0/16 allow"
           "127.0.0.0/8 allow"
           "::1 allow"
+          "fd2a:d7c6:f726::/48 allow" # the home network's ULA prefix
         ];
 
         # Override 0x4c53.net to resolve to the local LAN IP
