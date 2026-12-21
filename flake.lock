@@ -81,11 +81,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797870739,
-        "narHash": "sha256-p/s5eAjMBp5GkA9dbvi7pmm1I5GkS54WYMZQahh39Yw=",
+        "lastModified": 1797871449,
+        "narHash": "sha256-rwpFUTE7U5jdMW+4KpRfobtWUUluN0kmz7Hr8bqvgGY=",
         "ref": "refs/heads/main",
-        "rev": "18a48753100d4b1a02623e7a88325435a6d312f3",
-        "revCount": 7,
+        "rev": "d8d92d23142a584faec14d28ef1c9a4e73d3df69",
+        "revCount": 8,
         "type": "git",
         "url": "ssh://git@github.com/larsschwegmann/ganggang-events"
       },
