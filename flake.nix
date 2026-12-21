@@ -55,6 +55,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Private repo: only kamino-ganggang uses it (fetched lazily like hoard and revo). The host fetches
+    # it with secrets/ganggang-deploy-key.age, CI with the GANGGANG_DEPLOY_KEY Actions secret.
+    # Follows 26.11 like its host.
+    ganggang = {
+      url = "git+ssh://git@github.com/larsschwegmann/ganggang-events";
+      inputs.nixpkgs.follows = "nixpkgs-2611";
+    };
+
     # Raspberry Pi vendor kernel, firmware and config.txt for the desk-display host. Keeps its own
     # nixpkgs (26.05) so the kernel comes from its binary cache instead of being built.
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
@@ -117,6 +125,16 @@
         ./hosts/kamino-revo/configuration.nix
         inputs.agenix.nixosModules.default
         inputs.revo.nixosModules.default
+      ];
+    };
+    # GangGang Events (Telegram bot, Mini App, iCal feed), on NixOS 26.11. Setup: docs/kamino-ganggang.md.
+    nixosConfigurations.kamino-ganggang = inputs.nixpkgs-2611.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = {inherit inputs;};
+      modules = [
+        ./hosts/kamino-ganggang/configuration.nix
+        inputs.agenix.nixosModules.default
+        inputs.ganggang.nixosModules.default
       ];
     };
     # Always-on Claude Code box (Remote Control, podman, Xvfb), on NixOS 26.11. Setup: docs/kamino-claude.md.

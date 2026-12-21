@@ -16,6 +16,8 @@ let
   hoardSyncAddress = "192.168.36.210";
   # kamino-revo's static IP (Proxmox), where Traefik forwards time.0x4c53.net to.
   revoAddress = "192.168.36.211";
+  # kamino-ganggang's static IP (Proxmox), where Traefik forwards ganggang.0x4c53.net to.
+  ganggangAddress = "192.168.36.212";
 in
 {
   imports = [
@@ -162,6 +164,20 @@ in
             };
           };
         };
+        # GangGang Events on kamino-ganggang: public on purpose (no lan-only), because the friends'
+        # Telegram apps load the Mini App and Google Calendar fetches the feed from the internet.
+        # Everything there needs Telegram-signed initData or a secret calendar token.
+        ganggang = {
+          rule = "Host(`ganggang.0x4c53.net`)";
+          entryPoints = [ "websecure" ];
+          service = "ganggang";
+          tls = {
+            domains = {
+              main = [ "0x4c53.net" ];
+              sans = [ "*.0x4c53.net" ];
+            };
+          };
+        };
         # Hoard Sync on kamino-hoard-sync (modules/hoard-sync)
         sync = {
           rule = "Host(`sync.hoardapp.dev`)";
@@ -217,6 +233,13 @@ in
             }
           ];
         };
+        ganggang = {
+          loadBalancer.servers = [
+            {
+              url = "http://${ganggangAddress}:3000";
+            }
+          ];
+        };
         hoard-sync = {
           loadBalancer.servers = [
             {
@@ -264,6 +287,7 @@ in
           "\"jellyfin.0x4c53.net. A 192.168.36.123\""
           "\"plex.0x4c53.net. A 192.168.36.123\""
           "\"time.0x4c53.net. A 192.168.36.123\""
+          "\"ganggang.0x4c53.net. A 192.168.36.123\""
           "\"sync.hoardapp.dev. A 192.168.36.123\""
           "\"sync-staging.hoardapp.dev. A 192.168.36.123\""
         ];

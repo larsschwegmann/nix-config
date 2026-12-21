@@ -4,6 +4,7 @@ let
   cloudgw = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAWJuctcVfG5x2nGKs76fEuQOuyDqDAJwiQllW0eFaz root@cloudgw";
   kamino-http-ingress = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA51CR4/jH7W/MCuI0p4zYaW31tqWuvTejpX9f6ECX/8 root@kamino-http-ingress";
   kamino-hoard-sync = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKOOI1I9t8Xph4JyolwRA6wfdXesKRQaM8fLss8IHqZL root@kamino-hoard-sync";
+  kamino-ganggang = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRGcuMLg81mDchPCZYpc8dSE9VdngQFkjqRriyIQjbU root@kamino-ganggang";
   kamino-revo = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFWgGKci5V8DR8ChaIuJBOJ1QE11jA8Hdwqf/Fu0A2mI root@kamino-revo";
   lars = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJTxrW9jRI2GrxpnAFUfOgz79+exH4zOQYV+Qw9Ge5MM lars@mandalore";
   # age can't decrypt through 1Password's SSH agent, so the Hoard Sync secrets also go to this age
@@ -26,6 +27,10 @@ in {
   "hoard-sync-s3manager-env.age".publicKeys = [ lars lars-age kamino-hoard-sync ];
   "hoard-sync-s3manager-htpasswd.age".publicKeys = [ lars lars-age kamino-hoard-sync ];
   # Revo (hosts/kamino-revo): read-only deploy key for the private revo-timetracking repo.
+  # GangGang Events (hosts/kamino-ganggang): deploy key for the private repo, and the bot token
+  # from @BotFather (the production bot; local development uses a separate dev bot).
+  "ganggang-deploy-key.age".publicKeys = [ lars lars-age kamino-ganggang ];
+  "ganggang-bot-token.age".publicKeys = [ lars lars-age kamino-ganggang ];
   "revo-deploy-key.age".publicKeys = [ lars lars-age kamino-revo ];
   # Revo: kamino-revo signs the desk display's prebuilt system with it (hosts/kamino-revo, desk-display-build).
   "desk-cache-signing-key.age".publicKeys = [ lars lars-age kamino-revo ];

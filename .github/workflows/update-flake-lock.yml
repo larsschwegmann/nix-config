@@ -19,9 +19,9 @@ jobs:
 
       - uses: DeterminateSystems/nix-installer-action@main
 
-      # The hoard and revo inputs are private repos: fetch them with their read-only deploy keys
+      # The hoard, revo and ganggang inputs are private repos: fetch them with their read-only deploy keys
       # (Actions secrets, never in this repo). The action also adds GitHub's host keys to known_hosts.
-      # A deploy key only works for one repo, so the revo key must have the repo URL as its comment
+      # A deploy key only works for one repo, so the revo and ganggang keys must have the repo URL as their comment
       # (ssh-keygen -C "git@github.com:larsschwegmann/revo-timetracking.git"): the action then routes
       # that repo through its own host alias. HOARDAPP_DEPLOY_KEY stays first for plain github.com.
       - uses: webfactory/ssh-agent@v0.9.1
@@ -29,6 +29,7 @@ jobs:
           ssh-private-key: |
             ${{ secrets.HOARDAPP_DEPLOY_KEY }}
             ${{ secrets.REVO_DEPLOY_KEY }}
+            ${{ secrets.GANGGANG_DEPLOY_KEY }}
 
       - name: Update flake.lock
         run: nix flake update

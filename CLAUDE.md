@@ -20,6 +20,7 @@ modules/               # Reusable NixOS modules with custom.* option namespace
 | **kamino-prusalink** | PrusaLink 3D printer integration | Proxmox LXC container |
 | **kamino-http-ingress** | HTTP reverse proxy/ingress (Traefik, ACME for 0x4c53.net and hoardapp.dev, Unbound split DNS; routes jellyfin, plex, time, sync) | Proxmox LXC container |
 | **kamino-revo** | Revo time tracking: `time.0x4c53.net` (private `revo` input, Postgres, nightly pg_dump). Setup: `docs/kamino-revo.md` | Proxmox LXC container |
+| **kamino-ganggang** | GangGang Events on NixOS 26.11: `ganggang.0x4c53.net` (public; private `ganggang` input, Telegram bot + Mini App + iCal feed, Postgres, nightly pg_dump). Setup: `docs/kamino-ganggang.md` | Proxmox LXC container |
 | **kamino-hoard-sync** | Hoard Sync: `sync.hoardapp.dev` + `sync-staging.hoardapp.dev`, Garage, Postgres, Litestream | Proxmox LXC container |
 | **kamino-claude** | Always-on Claude Code: Remote Control server (tmux, user `lars`, no sudo), rootless podman, nix-ld, direnv, Xvfb `:99` + Chromium for screenshots. Setup: `docs/kamino-claude.md` | Proxmox LXC container |
 
@@ -57,10 +58,11 @@ nix flake update
 
 ## Flake Inputs
 
-- `nixpkgs` (nixos-25.11) / `nixpkgs-unstable` / `nixpkgs-2611` (nixos-26.11, only kamino-claude so far)
+- `nixpkgs` (nixos-25.11) / `nixpkgs-unstable` / `nixpkgs-2611` (nixos-26.11, kamino-claude and kamino-ganggang)
 - `home-manager` (release-25.11) / `home-manager-unstable`
 - `disko` — declarative disk partitioning (used by mustafar)
 - `agenix` — secrets as `secrets/*.age`, recipients in `secrets/secrets.nix`; encrypt with `scripts/encrypt-secret.sh` (brew `age`). This repo is public: never commit plaintext secrets
 - `hoard` — the private `larsschwegmann/hoardapp` repo (git+ssh). Only kamino-hoard-sync uses it; it fetches with the agenix deploy key, CI with the `HOARDAPP_DEPLOY_KEY` Actions secret
 - `revo` — the private `larsschwegmann/revo-timetracking` repo (git+ssh). Only kamino-revo uses it (`services.revo-timetracking`); the host fetches it with `secrets/revo-deploy-key.age`, CI with the `REVO_DEPLOY_KEY` Actions secret
+- `ganggang` — the private `larsschwegmann/ganggang-events` repo (git+ssh). Only kamino-ganggang uses it (`services.ganggang-events`); the host fetches it with `secrets/ganggang-deploy-key.age`, CI with the `GANGGANG_DEPLOY_KEY` Actions secret
 - Binary caches: cachix, nixpkgs, nix-community
