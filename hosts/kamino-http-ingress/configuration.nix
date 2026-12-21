@@ -48,6 +48,13 @@ in
       prefixLength = 64;
     }
   ];
+  # With manageNetwork = false, Proxmox writes /etc/systemd/network/eth0.network (DHCP = ipv4,
+  # IPv6AcceptRA = false). The interface above makes NixOS generate 40-eth0.network, which networkd picks
+  # first and which says DHCP=no: the host lost its IPv4 address. So 40-eth0 has to do what PVE's did.
+  systemd.network.networks."40-eth0".networkConfig = {
+    DHCP = lib.mkForce "ipv4";
+    IPv6AcceptRA = false;
+  };
   networking.hostId = "3a11c6dc";
 
   # security.pam.services.sshd.allowNullPassword = true;
