@@ -195,6 +195,20 @@ in
             };
           };
         };
+        # GangGang's admin page (audit log, feedback) only from the home network. Its rule is longer than
+        # the one above, so Traefik tries it first. The app checks the client address too.
+        ganggang-admin = {
+          rule = "Host(`ganggang.0x4c53.net`) && (PathPrefix(`/admin`) || PathPrefix(`/api/admin`))";
+          entryPoints = [ "websecure" ];
+          service = "ganggang";
+          middlewares = [ "lan-only" ];
+          tls = {
+            domains = {
+              main = [ "0x4c53.net" ];
+              sans = [ "*.0x4c53.net" ];
+            };
+          };
+        };
         # Hoard Sync on kamino-hoard-sync (modules/hoard-sync)
         sync = {
           rule = "Host(`sync.hoardapp.dev`)";
