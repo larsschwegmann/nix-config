@@ -81,11 +81,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798016061,
-        "narHash": "sha256-MJgVDR+V8DwS7bNShLnHZV2zFjpUZBA3m6KvxNk+4Ws=",
+        "lastModified": 1798113762,
+        "narHash": "sha256-eZs/SEck/j0jCPp3uCMlkFzZZ2FySBxQLXjE4ltUQqQ=",
         "ref": "refs/heads/main",
-        "rev": "750b1e75531573fde634be0097447bb024412cc1",
-        "revCount": 21,
+        "rev": "e4122bb931e51c837c82d1b042c72cb56b1bf853",
+        "revCount": 22,
         "type": "git",
         "url": "ssh://git@github.com/larsschwegmann/ganggang-events"
       },
@@ -225,11 +225,11 @@
     },
     "nixpkgs-2611": {
       "locked": {
-        "lastModified": 1797808816,
-        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
+        "lastModified": 1797992934,
+        "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
+        "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
         "type": "github"
       },
       "original": {
