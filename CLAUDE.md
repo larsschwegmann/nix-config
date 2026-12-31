@@ -1,6 +1,6 @@
 # Nix Config
 
-Flake-based NixOS configuration managing multiple hosts. All hosts are x86_64-linux. Uses nixpkgs 26.11 (stable) with an unstable channel available; `mustafar` and `inference-minion` are offline and still on 25.11.
+Flake-based NixOS configuration managing multiple hosts. All hosts are x86_64-linux. Uses nixpkgs 26.11 (stable) with an unstable channel available; `mustafar`, `inference-minion` and `kamino-prusalink` are off and still on 25.11.
 
 ## Repository Structure
 
@@ -58,7 +58,7 @@ nix flake update
 
 ## Flake Inputs
 
-- `nixpkgs` (nixos-26.11) / `nixpkgs-unstable` / `nixpkgs-2511` (nixos-25.11, end of life: only mustafar and inference-minion until they come back online). New releases (May, November) are a manual bump here; the nightly lock update only follows the branch
+- `nixpkgs` (nixos-26.11) / `nixpkgs-unstable` / `nixpkgs-2511` (nixos-25.11, end of life: only mustafar, inference-minion and kamino-prusalink, which are off). New releases (May, November) are a manual bump here; the nightly lock update only follows the branch
 - `home-manager` (release-25.11, follows `nixpkgs-2511`: only mustafar uses it) / `home-manager-unstable`
 - `disko` — declarative disk partitioning (used by mustafar)
 - `agenix` — secrets as `secrets/*.age`, recipients in `secrets/secrets.nix`; encrypt with `scripts/encrypt-secret.sh` (brew `age`). This repo is public: never commit plaintext secrets

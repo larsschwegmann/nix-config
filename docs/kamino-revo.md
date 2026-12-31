@@ -63,7 +63,7 @@ exist before this branch reaches `main`.
    ```
 
    `boot`, not `switch`, because of dbus-broker (see kamino-claude.md). Restart the container
-   (`pct reboot 211` on the Proxmox host), then:
+   (`pct reboot 214` on the Proxmox host), then:
 
    ```bash
    runuser -u revo -- revo set-password lars

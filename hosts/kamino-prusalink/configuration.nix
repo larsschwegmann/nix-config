@@ -57,7 +57,7 @@
     wget
     git
     htop
-    fastfetch
+    neofetch
     iperf3
     uv
     python313

@@ -101,7 +101,7 @@ in
     # dbus-broker". NixOS's own check for that (system.switch.inhibitors) lets hosts on 25.11 or older
     # through, because their running system has no switch-inhibitors file to compare with. So refuse here:
     # the new system is already the boot default by then, and a reboot finishes the upgrade.
-    system.preSwitchChecks.rebootFromBefore2605 = ''
+    system.preSwitchChecks.rebootFromBefore2605 = lib.mkIf (lib.versionAtLeast lib.trivial.release "26.05") ''
       case "''${2-}" in
         switch|test)
           if [ -e /run/current-system ] && [ ! -e /run/current-system/switch-inhibitors ]; then

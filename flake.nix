@@ -19,8 +19,9 @@
       url = "github:nixos/nixpkgs/nixos-26.11";
     };
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    # Only for mustafar and inference-minion, which were offline when the rest moved to 26.11. No updates
-    # since 2026-06-30 (end of life): move them to nixpkgs (and home-manager below) before using them again.
+    # Only for hosts that were off when the rest moved to 26.11: mustafar, inference-minion and
+    # kamino-prusalink (no longer used). No updates since 2026-06-30 (end of life): move them to nixpkgs
+    # (and home-manager below) before using them again.
     nixpkgs-2511.url = "github:nixos/nixpkgs/nixos-25.11";
     agenix = {
       url = "github:ryantm/agenix";
@@ -95,7 +96,7 @@
         ./hosts/kamino-immich/configuration.nix
       ];
     };
-    nixosConfigurations.kamino-prusalink = nixpkgs.lib.nixosSystem {
+    nixosConfigurations.kamino-prusalink = inputs.nixpkgs-2511.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = {inherit inputs;};
       modules = [
