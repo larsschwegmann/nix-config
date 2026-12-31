@@ -58,8 +58,14 @@ exist before this branch reaches `main`.
    printf 'Host github.com\n  IdentityFile /root/revo-deploy-key\n  IdentitiesOnly yes\n' > ~/.ssh/config
    echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
    nix shell nixpkgs#git nixpkgs#openssh nixpkgs#nixos-rebuild \
-     -c nixos-rebuild switch --flake github:larsschwegmann/nix-config#kamino-revo
+     -c nixos-rebuild boot --flake github:larsschwegmann/nix-config#kamino-revo
    rm ~/revo-deploy-key ~/.ssh/config
+   ```
+
+   `boot`, not `switch`, because of dbus-broker (see kamino-claude.md). Restart the container
+   (`pct reboot 211` on the Proxmox host), then:
+
+   ```bash
    runuser -u revo -- revo set-password lars
    ```
 

@@ -97,6 +97,21 @@ in
       randomizedDelaySec = cfg.randomizedDelaySec;
     };
 
+    # 26.05 replaced dbus-daemon with dbus-broker, and switching between them live hangs at "reload
+    # dbus-broker". NixOS's own check for that (system.switch.inhibitors) lets hosts on 25.11 or older
+    # through, because their running system has no switch-inhibitors file to compare with. So refuse here:
+    # the new system is already the boot default by then, and a reboot finishes the upgrade.
+    system.preSwitchChecks.rebootFromBefore2605 = ''
+      case "''${2-}" in
+        switch|test)
+          if [ -e /run/current-system ] && [ ! -e /run/current-system/switch-inhibitors ]; then
+            echo "The running system is older than NixOS 26.05: reboot into this one instead of switching (dbus-broker)."
+            exit 1
+          fi
+          ;;
+      esac
+    '';
+
     users.users.root.openssh.authorizedKeys.keys = lib.mkIf cfg.remoteTrigger.enable (
       map (key: ''restrict,command="${trigger}" ${key}'') cfg.remoteTrigger.keys
     );

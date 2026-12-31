@@ -1,4 +1,4 @@
-# GangGang Events (ganggang.0x4c53.net) as a Proxmox LXC on NixOS 26.11 (nixpkgs-2611 input):
+# GangGang Events (ganggang.0x4c53.net) as a Proxmox LXC:
 # Telegram bot, Mini App and iCal feed.
 # The service comes from the private ganggang-events flake input (services.ganggang-events);
 # TLS terminates on kamino-http-ingress, which forwards to :3000. Setup: docs/kamino-ganggang.md.

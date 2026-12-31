@@ -18,7 +18,7 @@
 let
   cfg = config.custom.hoardSync;
 
-  # Litestream 0.5 (directory replication) isn't in nixos-25.11, which has 0.3.
+  # From unstable since nixos-25.11 only had Litestream 0.3 (directory replication needs 0.5). 26.11 has 0.5 too.
   pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
   instances = {
@@ -414,9 +414,8 @@ in
             domain = "hoardapp.dev";
             extraDomainNames = [ "*.hoardapp.dev" ];
             dnsProvider = "cloudflare";
-            dnsPropagationCheck = true;
             dnsResolver = "1.1.1.1:53";
-            credentialsFile = secretPath "hoard-sync-cloudflare-env";
+            environmentFile = secretPath "hoard-sync-cloudflare-env";
             reloadServices = [ "traefik" ];
           };
         };

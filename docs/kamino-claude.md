@@ -5,7 +5,7 @@ A Claude Code Remote Control server runs as `lars` from `~/code`, in tmux sessio
 claude.ai/code): it connects out over HTTPS, so no port is opened. From the desktop app, the host
 also works as an SSH environment (`lars@192.168.36.215`).
 
-What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nixpkgs-2611` input while the other hosts stay on 25.11):
+What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 like the other servers):
 
 - **Build tools**: a base set (git, gh, gcc/make/cmake, node 22 + pnpm, python + uv, rustup, go),
   plus direnv with nix-direnv. A project with a `flake.nix` gets its toolchain from `use flake`
@@ -50,11 +50,11 @@ What's on it (`hosts/kamino-claude/configuration.nix`, NixOS 26.11 from the `nix
    ssh root@192.168.36.215
    export NIX_CONFIG="experimental-features = nix-command flakes"
    nix shell nixpkgs#git nixpkgs#nixos-rebuild \
-     -c nixos-rebuild switch --flake github:larsschwegmann/nix-config#kamino-claude
+     -c nixos-rebuild boot --flake github:larsschwegmann/nix-config#kamino-claude
    ```
 
-   The switch from the old template hangs at "reload dbus-broker" (26.11 replaces dbus-daemon
-   with dbus-broker). By then the new system is installed, so restart the container:
+   `boot`, not `switch`: the template still runs dbus-daemon, and replacing it live with
+   26.11's dbus-broker hangs (`modules/auto-upgrade` refuses it). Then restart the container:
    `pct reboot 215` on the Proxmox host (done 2026-12-19).
 
    From then on `autoUpgrade` rebuilds it at 04:00. That doesn't restart the Claude server:

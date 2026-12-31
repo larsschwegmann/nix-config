@@ -19,7 +19,7 @@
   custom.nixCleanup.enable = true;
 
   nix.settings = {
-    experimental-features = "nix-command flakes";
+    experimental-features = [ "nix-command" "flakes" ];
   };
 
   networking.hostName = "cloudgw";

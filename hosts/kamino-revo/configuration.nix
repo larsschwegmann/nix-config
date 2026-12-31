@@ -109,7 +109,7 @@ in
     };
   };
 
-  services.harmonia = {
+  services.harmonia.cache = {
     enable = true;
     signKeyPaths = [ config.age.secrets.desk-cache-signing-key.path ];
     settings.bind = "127.0.0.1:5001";

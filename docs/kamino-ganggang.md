@@ -5,7 +5,7 @@ which proxies `/api/*` and `/cal/*` to the FastAPI server on 127.0.0.1:8000). Th
 in the API process with long polling, so it needs no open port. Local PostgreSQL, nightly
 `pg_dump` to `/var/backup/ganggang` (14 days). The service is `services.ganggang-events` from the
 private `larsschwegmann/ganggang-events` flake (`nix/module.nix` there lists the options).
-The host runs NixOS 26.11 (the `nixpkgs-2611` input, like kamino-claude); the `ganggang` input follows it.
+The `ganggang` input follows `nixpkgs`, like the host.
 
 Unlike revo, this one is **public**: the friends' Telegram apps load the Mini App from the internet
 and Google Calendar fetches the iCal feed. Everything behind it needs Telegram-signed initData or a
@@ -74,12 +74,11 @@ must exist before this branch reaches `main`.
    printf 'Host github.com\n  IdentityFile /root/ganggang-deploy-key\n  IdentitiesOnly yes\n' > ~/.ssh/config
    echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
    nix shell nixpkgs#git nixpkgs#openssh nixpkgs#nixos-rebuild \
-     -c nixos-rebuild switch --flake github:larsschwegmann/nix-config#kamino-ganggang
+     -c nixos-rebuild boot --flake github:larsschwegmann/nix-config#kamino-ganggang
    rm ~/ganggang-deploy-key ~/.ssh/config
    ```
 
-   As with kamino-claude, the switch from the old template can hang at "reload dbus-broker" (26.11
-   replaces dbus-daemon with dbus-broker). The new system is installed by then: `pct reboot 216`
+   As with kamino-claude, `boot` instead of `switch` because of dbus-broker, then `pct reboot 216`
    on the Proxmox host.
 
 8. **Ingress.** `nixos-rebuild switch --flake github:larsschwegmann/nix-config#kamino-http-ingress`

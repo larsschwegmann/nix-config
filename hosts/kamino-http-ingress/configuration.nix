@@ -75,10 +75,9 @@ in
       domain = "0x4c53.net";
       extraDomainNames = [ "*.0x4c53.net" ];
       dnsProvider = "cloudflare";
-      dnsPropagationCheck = true;
       # Bypass local unbound: it caches the challenge NXDOMAIN for 30min, outlasting lego's propagation timeout
       dnsResolver = "1.1.1.1:53";
-      credentialsFile = /etc/secrets/acme/cloudflare.ini;
+      environmentFile = "/etc/secrets/acme/cloudflare.ini";
       # Traefik doesn't watch cert files, so restart it to pick up renewed certs
       reloadServices = [ "traefik" ];
     };
@@ -87,10 +86,9 @@ in
       domain = "hoardapp.dev";
       extraDomainNames = [ "*.hoardapp.dev" ];
       dnsProvider = "cloudflare";
-      dnsPropagationCheck = true;
       dnsResolver = "1.1.1.1:53";
       # CLOUDFLARE_DNS_API_TOKEN, scoped to DNS edit on the hoardapp.dev zone (ops/hoard-sync-setup.md in the private hoardapp repo)
-      credentialsFile = config.age.secrets.hoardapp-cloudflare-env.path;
+      environmentFile = config.age.secrets.hoardapp-cloudflare-env.path;
       reloadServices = [ "traefik" ];
     };
   };
