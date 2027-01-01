@@ -302,6 +302,10 @@ in
           dnsAddress6
         ];
         ip-freebind = true; # bind dnsAddress6 even if unbound starts before eth0 has it
+        # This host has no IPv6 route to the internet. Since 1.26, unbound counts the failed IPv6
+        # attempts towards its limit per lookup and answers SERVFAIL, so only ask servers over IPv4.
+        # Not do-ip6 = false: that would also stop answering LAN clients over IPv6
+        do-not-query-address = "::/0";
         access-control = [
           "192.168.0.0/16 allow"
           "127.0.0.0/8 allow"
